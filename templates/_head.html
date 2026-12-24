@@ -1,0 +1,24 @@
+{#
+  Everything every page's <head> shares except its <title>.
+
+  The theme is applied here, before first paint, so a page never flashes
+  the wrong one. Until the operator picks, it follows the system setting.
+  The choice is a display preference of this browser, not a setting of the
+  application, which is why it lives in localStorage and not settings.json.
+#}
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffc72c">
+<link rel="icon" id="tab-icon" href="/static/icons/tab.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">
+<link rel="manifest" href="/static/site.webmanifest">
+<script>
+(function () {
+  var saved = null;
+  try { saved = localStorage.getItem("theme"); } catch (e) { /* blocked storage */ }
+  var dark = saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+})();
+</script>
+<link rel="stylesheet" href="/static/css/style.css?v={{ asset_version('css/style.css') }}">

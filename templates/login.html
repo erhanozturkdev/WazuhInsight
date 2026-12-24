@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+{% include "_head.html" %}
+<title>Log in — Wazuh Insight</title>
+</head>
+<body>
+  <header class="auth-band"><i></i><b>Wazuh Insight</b></header>
+  <main class="auth-card">
+    <h1>Log in</h1>
+    <p class="auth-p">See the live alert stream.</p>
+
+    {% if error %}<div class="msg msg-err">{{ error }}</div>{% endif %}
+    {% if message %}<div class="msg msg-ok">{{ message }}</div>{% endif %}
+
+    <form method="post" action="/login" class="auth-form">
+      <label for="username">Username</label>
+      <input type="text" id="username" name="username" required autofocus autocomplete="username">
+
+      <label for="password">Password</label>
+      <input type="password" id="password" name="password" required autocomplete="current-password">
+
+      <button type="submit" class="btn btn-primary">Log in</button>
+    </form>
+
+    <div class="auth-alt">No account yet? <a href="/register">Create one</a></div>
+  </main>
+</body>
+</html>

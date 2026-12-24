@@ -1,0 +1,94 @@
+{#
+  Shared navigation. Included by every logged-in page.
+
+  The menu is a transit line because the pages have an order: a log leaves
+  an agent, is collected, is parsed, becomes an alert on Overview, and is
+  then passed on by email or an integration. Where a page sits on the line
+  is what it affects. Ask and Console are not part of that journey, so
+  they are buttons beside it rather than stations.
+
+  The active station is derived from request.url.path (plus the `tab` the
+  Pipeline and Alerting pages already need to render at all) rather than
+  from a variable each route has to remember to pass - a route that forgot
+  it would render a line with nothing highlighted, and that failure is
+  invisible until someone notices.
+
+  On Overview the line is drawn thin: that is the page someone watches for
+  hours, so its height belongs to the alerts.
+#}
+{% set path = request.url.path %}
+{% set thin = path == '/' %}
+{% set stations = [
+     ('/agents', 'Agents', 'Registered hosts', path.startswith('/agents')),
+     ('/pipeline?tab=collect', 'Collect', 'Pipeline', path.startswith('/pipeline') and tab != 'parse'),
+     ('/pipeline?tab=parse', 'Parse', 'Pipeline', path.startswith('/pipeline') and tab == 'parse'),
+     ('/', 'Overview', '', path == '/'),
+   ] %}
+{% set branches = [
+     ('/alerting?tab=email', 'Email', path.startswith('/alerting') and tab != 'integrations'),
+     ('/alerting?tab=integrations', 'Integrations', path.startswith('/alerting') and tab == 'integrations'),
+   ] %}
+<header class="map{{ ' thin' if thin }}">
+  <a class="map-brand" href="/">Wazuh Insight</a>
+
+  <nav class="line" aria-label="Log journey">
+    <div class="line-run">
+      {% for href, name, sub, current in stations %}
+      <a class="stn" href="{{ href }}" {{ 'aria-current=page' if current }}>
+        <i class="dot"></i>
+        <b>{{ name }}</b>
+        {% if not thin %}
+          {% if name == 'Overview' %}
+            {% set counts = alert_counts() %}
+            <span>{{ counts.total }} alert{{ '' if counts.total == 1 else 's' }}, {{ counts.critical }} critical</span>
+          {% else %}<span>{{ sub }}</span>{% endif %}
+        {% endif %}
+      </a>
+      {% endfor %}
+      <i class="line-token" id="line-token"></i>
+    </div>
+    <div class="line-fork">
+      <svg aria-hidden="true" class="fork-full" width="72" height="92"><path d="M0 30H14C46 30 40 14 72 14M14 30C46 30 40 66 72 66"/></svg>
+      <svg aria-hidden="true" class="fork-thin" width="36" height="56"><path d="M0 17H8C24 17 20 14 36 14M8 17C24 17 18 42 36 42"/></svg>
+      {% for href, name, current in branches %}
+      <a class="stn end" href="{{ href }}" {{ 'aria-current=page' if current }}>
+        <i class="dot"></i><b>{{ name }}</b>{% if not thin %}<span>Alerting</span>{% endif %}
+      </a>
+      {% endfor %}
+    </div>
+  </nav>
+
+  <div class="map-tools">
+    {% if thin %}
+      <span class="st pending" id="live-status">Connecting</span>
+    {% endif %}
+    {# Opt-in, off by default: Console > Features. A Jinja global rather
+       than a context key so no route has to remember to pass it - see
+       config.feature_enabled. The route itself re-checks the same flag;
+       hiding this link is presentation, not access control. #}
+    {% if feature_enabled('rag_assistant') %}
+      <a class="btn" href="/rag" {{ 'aria-current=page' if path.startswith('/rag') }}>Ask</a>
+    {% endif %}
+    <a class="btn" href="/settings" {{ 'aria-current=page' if path.startswith('/settings') }}>Console</a>
+    <button type="button" class="btn" id="theme-toggle">Dark</button>
+    <span class="map-user" title="Signed in as {{ username }}">{{ username }}</span>
+    <form method="post" action="/logout" class="inline-form">
+      <button type="submit" class="btn">Log out</button>
+    </form>
+  </div>
+</header>
+<script>
+/* Ships with the markup for the same reason the restart overlay does:
+   not every page loads app.js, and every page has this button. */
+(function () {
+  var root = document.documentElement;
+  var btn = document.getElementById("theme-toggle");
+  function label() { btn.textContent = root.dataset.theme === "dark" ? "Light" : "Dark"; }
+  btn.addEventListener("click", function () {
+    root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+    try { localStorage.setItem("theme", root.dataset.theme); } catch (e) { /* blocked storage */ }
+    label();
+  });
+  label();
+})();
+</script>

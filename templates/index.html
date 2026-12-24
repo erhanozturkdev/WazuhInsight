@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+{% include "_head.html" %}
+<title>Overview — Wazuh Insight</title>
+</head>
+<body class="fit">
+<a href="#main-content" class="skip-link">Skip to content</a>
+<div class="shell">
+
+  {% include "_map.html" %}
+
+  <main class="main" id="main-content" tabindex="-1">
+
+    <!-- ============ The live list ============ -->
+    <div class="overview" id="view-list">
+      <h1 class="sr-only">Overview</h1>
+
+      <div class="filters">
+        <input type="search" id="f-search" class="ctl ctl-search" aria-label="Search alerts"
+               placeholder="Description, agent, rule, IP">
+        <select id="f-level" class="ctl" aria-label="Filter by severity">
+          <option value="all">All levels</option>
+          <option value="high">Critical, 10+</option>
+          <option value="mid">Elevated, 5–9</option>
+          <option value="low">Low, 0–4</option>
+          <option value="unknown">Unknown</option>
+        </select>
+        <select id="f-agent" class="ctl" aria-label="Filter by agent">
+          <option value="all">All agents</option>
+        </select>
+        <div class="seg" role="group" aria-label="Time range">
+          <button type="button" class="seg-btn" data-range="all" aria-pressed="true">All</button>
+          <button type="button" class="seg-btn" data-range="5m" aria-pressed="false">5m</button>
+          <button type="button" class="seg-btn" data-range="1h" aria-pressed="false">1h</button>
+          <button type="button" class="seg-btn" data-range="24h" aria-pressed="false">24h</button>
+        </div>
+        <button type="button" class="held" id="held" hidden></button>
+
+        <div class="ctl-gap">
+          <label class="switch">
+            <input type="checkbox" id="auto-refresh" checked>
+            <span class="track"></span>
+            Auto-refresh
+          </label>
+          <button type="button" class="btn" id="btn-export">CSV</button>
+          <button type="button" class="btn btn-danger" id="btn-clear">Clear</button>
+        </div>
+      </div>
+
+      <div class="board">
+        <div class="table-scroll" id="alert-scroll">
+          <table class="alerts-table">
+            <thead>
+              <tr>
+                <th class="c-time">Received</th>
+                <th class="c-level">Level</th>
+                <th>Description</th>
+                <th class="c-agent">Agent</th>
+                <th class="c-ip">Source IP</th>
+                <th class="c-rule">Rule</th>
+                <th class="c-groups">Groups</th>
+              </tr>
+            </thead>
+            <tbody id="alert-body"></tbody>
+          </table>
+          <div class="tbl-empty" id="alert-empty">
+            <h2>Listening for alerts</h2>
+            <p>Rows appear the moment the Wazuh manager forwards an event.</p>
+          </div>
+        </div>
+
+        <aside aria-label="Summary of the listed alerts">
+          <h2>In selected range</h2>
+          <ul class="rank" id="summary"></ul>
+          <h2>Alert volume per minute</h2>
+          <div class="vol" id="volume"></div>
+          <h2>Top rules</h2>
+          <ul class="rank" id="list-rules"></ul>
+          <h2>Top source IPs</h2>
+          <ul class="rank" id="list-ips"></ul>
+        </aside>
+      </div>
+    </div>
+
+    <!-- ============ One alert, opened over the list ============ -->
+    <div class="overview alert-view" id="view-alert" hidden></div>
+
+  </main>
+</div>
+
+<!-- Announces newly arrived alerts to screen readers; the highlighted row
+     and the mark riding the line are the sighted equivalent. -->
+<div id="sr-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+<script src="/static/js/app.js?v={{ asset_version('js/app.js') }}"></script>
+</body>
+</html>

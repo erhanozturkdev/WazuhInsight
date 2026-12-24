@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+{% include "_head.html" %}
+<title>Create account — Wazuh Insight</title>
+</head>
+<body>
+  <header class="auth-band"><i></i><b>Wazuh Insight</b></header>
+  <main class="auth-card">
+    <h1>Create account</h1>
+    <p class="auth-p">It takes a name and a password.</p>
+
+    {% if error %}<div class="msg msg-err">{{ error }}</div>{% endif %}
+
+    <form method="post" action="/register" class="auth-form">
+      <label for="username">Username</label>
+      <input type="text" id="username" name="username" required autofocus minlength="3" autocomplete="username">
+
+      <label for="password">Password</label>
+      <input type="password" id="password" name="password" required minlength="6" autocomplete="new-password">
+
+      <label for="password2">Confirm password</label>
+      <input type="password" id="password2" name="password2" required minlength="6" autocomplete="new-password">
+
+      <div class="auth-hint">Use at least 6 characters.</div>
+
+      <button type="submit" class="btn btn-primary">Create account</button>
+    </form>
+
+    <div class="auth-alt">Already have an account? <a href="/login">Log in</a></div>
+  </main>
+</body>
+</html>
